@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import UpdateBanner, { UpdateCheckLink } from './UpdateBanner';
-import { KOFI_URL } from './SupportLink';
+import { openKofi } from './SupportLink';
 import { APP_VERSION } from './version';
-import { Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { calculate, formatDate, GradeEntry, isRecent, Overview, PART_NAMES, PartSummary, Subject } from './grades';
 import TrendChart from './TrendChart';
 import { Student, StudentClass } from './portal';
@@ -265,7 +265,7 @@ export default function GradesScreen(p: Props) {
         </Text>
       </View>
       <View style={st.actions}>
-        <Pressable onPress={() => Linking.openURL(KOFI_URL).catch(() => 0)} style={[st.action, { flexGrow: 1.6 }]} accessibilityRole="link" accessibilityLabel="Časti me kafom, Ko-fi">
+        <Pressable onPress={() => void openKofi()} style={[st.action, { flexGrow: 1.6 }]} accessibilityRole="link" accessibilityLabel="Časti me kafom, Ko-fi">
           <Text style={st.actionText} numberOfLines={1}>☕ Časti me kafom</Text>
         </Pressable>
         {p.subjects.length ? (

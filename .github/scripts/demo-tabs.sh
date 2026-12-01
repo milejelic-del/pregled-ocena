@@ -57,6 +57,11 @@ tap "Pogledaj probni prikaz" "RASPODELA OCENA"
 dump; for t in "📘 Petica" "Časti me kafom" "Podeli" "Izlaz" "RASPODELA OCENA"; do
   echo "ZAGLAVLJE: $t -> $(grep -o "text=\"[^\"]*$t[^\"]*\"[^>]*bounds=\"[^\"]*\"" u.xml | grep -o 'bounds="[^"]*"' | head -1)"
 done
+# dugme „Časti me kafom“: koji program se otvori (Chrome ako postoji, inače podrazumevani pregledač)
+echo "CHROME instaliran: $(adb shell pm list packages com.android.chrome | tr -d '\r' || true)"
+dump; c=$(center "Časti me kafom"); if [ -n "$c" ]; then adb shell input tap $c; sleep 4
+  echo "KAFA otvara: $(adb shell dumpsys window | grep -m1 mCurrentFocus | tr -d '\r')"
+  adb shell am start -n rs.pregledocena.app/.MainActivity >/dev/null 2>&1; sleep 3; fi
 tap "Provere" "NAREDNIH MESEC DANA"
 tap "Izostanci" "Енглески"
 tap "Vladanje" "Примерно"

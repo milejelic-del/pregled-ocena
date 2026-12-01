@@ -1,15 +1,32 @@
 import React from 'react';
-import { Linking, Pressable, Text } from 'react-native';
+import * as IntentLauncher from 'expo-intent-launcher';
+import { Linking, Platform, Pressable, Text } from 'react-native';
 import { useTheme } from './theme';
 
 export const KOFI_URL = 'https://ko-fi.com/milejelic';
+
+/**
+ * Ko-fi plaćanje (PayPal prozor) radi pouzdano u Chrome-u, a u Samsung/Edge/drugim pregledačima ponekad ne.
+ * Zato se na Androidu stranica otvara baš u Chrome-u; ako Chrome nije instaliran, u podrazumevanom pregledaču.
+ */
+export async function openKofi() {
+  if (Platform.OS === 'android') {
+    try {
+      await IntentLauncher.startActivityAsync('android.intent.action.VIEW', { data: KOFI_URL, packageName: 'com.android.chrome' });
+      return;
+    } catch {
+      /* Chrome nije instaliran ili je isključen */
+    }
+  }
+  Linking.openURL(KOFI_URL).catch(() => 0);
+}
 
 /** Nenametljivo dugme za podršku autoru: otvara Ko-fi stranicu u pregledaču telefona. */
 export default function SupportLink({ compact = false }: { compact?: boolean }) {
   const C = useTheme();
   return (
     <Pressable
-      onPress={() => Linking.openURL(KOFI_URL).catch(() => 0)}
+      onPress={() => void openKofi()}
       accessibilityRole="link"
       accessibilityLabel="Časti me kafom, otvara Ko-fi stranicu autora"
       style={({ pressed }) => ({
