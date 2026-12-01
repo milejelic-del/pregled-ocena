@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import SupportLink from './SupportLink';
 import { APP_VERSION } from './version';
 import {
   ActivityIndicator,
@@ -128,6 +129,7 @@ export default function LoginScreen(p: Props) {
           <Text style={s.link}>Pogledaj probni prikaz sa izmišljenim podacima →</Text>
         </Pressable>
         <ThemePicker value={p.themeChoice} onChange={p.onThemeChange} />
+        <SupportLink />
         <Text style={{ alignSelf: 'flex-end', color: C.muted, fontSize: 11, fontStyle: 'italic', opacity: 0.8, marginTop: 14 }}>by Mile Jelić · Petica v{APP_VERSION}</Text>
       </ScrollView>
     </KeyboardAvoidingView>

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import SupportLink from './SupportLink';
 import { APP_VERSION } from './version';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { calculate, formatDate, GradeEntry, isRecent, Overview, PART_NAMES, PartSummary, Subject } from './grades';
@@ -434,6 +435,7 @@ export default function GradesScreen(p: Props) {
           <Text style={{ color: C.primary, fontSize: 13 }}>Dijagnostika (ako se ocene neke škole ne učitavaju)</Text>
         </Pressable>
       ) : null}
+      <SupportLink />
       <Text style={st.signature}>by Mile Jelić · Petica v{APP_VERSION}</Text>
     </ScrollView>
   );
