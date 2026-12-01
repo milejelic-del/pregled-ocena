@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import UpdateBanner, { UpdateCheckLink } from './UpdateBanner';
-import SupportLink from './SupportLink';
+import { KOFI_URL } from './SupportLink';
 import { APP_VERSION } from './version';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { calculate, formatDate, GradeEntry, isRecent, Overview, PART_NAMES, PartSummary, Subject } from './grades';
 import TrendChart from './TrendChart';
 import { Student, StudentClass } from './portal';
@@ -257,23 +257,24 @@ export default function GradesScreen(p: Props) {
       contentContainerStyle={st.wrap}
       refreshControl={<RefreshControl refreshing={p.refreshing} onRefresh={p.onRefresh} />}
     >
-      <View style={st.topbar}>
-        <View style={{ flex: 1 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <Text style={[st.brand, { flexGrow: 0, flexShrink: 0, flexBasis: 'auto' }]}>📘 Petica</Text>
-            <SupportLink compact />
-          </View>
-          <Text style={st.brandBy} numberOfLines={1}>
-            by Mile Jelić{p.demo ? <Text style={st.demoTag}>  · PROBNI PRIKAZ</Text> : null}
-          </Text>
-        </View>
+      {/* Zaglavlje: naziv u sredini, ispod tri jednaka dugmeta */}
+      <View style={st.header}>
+        <Text style={st.brandTitle}>📘 Petica</Text>
+        <Text style={st.brandSub}>
+          by Mile Jelić{p.demo ? <Text style={st.demoTag}>  · PROBNI PRIKAZ</Text> : null}
+        </Text>
+      </View>
+      <View style={st.actions}>
+        <Pressable onPress={() => Linking.openURL(KOFI_URL).catch(() => 0)} style={[st.action, { flexGrow: 1.6 }]} accessibilityRole="link" accessibilityLabel="Časti me kafom, Ko-fi">
+          <Text style={st.actionText} numberOfLines={1}>☕ Časti me kafom</Text>
+        </Pressable>
         {p.subjects.length ? (
-          <Pressable onPress={p.onShare} style={st.logout} accessibilityLabel="Podeli pregled ocena">
-            <Text style={st.logoutText}>Podeli</Text>
+          <Pressable onPress={p.onShare} style={st.action} accessibilityLabel="Podeli pregled ocena">
+            <Text style={st.actionText} numberOfLines={1}>↗ Podeli</Text>
           </Pressable>
         ) : null}
-        <Pressable onPress={p.onLogout} style={st.logout}>
-          <Text style={st.logoutText}>{p.demo ? 'Izlaz' : 'Odjava'}</Text>
+        <Pressable onPress={p.onLogout} style={st.action}>
+          <Text style={st.actionText} numberOfLines={1}>{p.demo ? 'Izlaz' : 'Odjava'}</Text>
         </Pressable>
       </View>
 
@@ -486,6 +487,12 @@ const makeStyles = (C: Palette) =>
   brandBy: { fontSize: 11, fontStyle: 'italic', color: C.muted, marginLeft: 26, marginTop: -2 },
   pill: { backgroundColor: C.pillBg, color: C.pillText, fontSize: 11, fontWeight: '700', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, overflow: 'hidden' },
   logout: { borderWidth: 1, borderColor: C.line, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6, backgroundColor: C.card },
+  header: { alignItems: 'center', paddingTop: 4 },
+  brandTitle: { fontSize: 22, fontWeight: '800', color: C.text, textAlign: 'center' },
+  brandSub: { fontSize: 12, fontStyle: 'italic', color: C.muted, textAlign: 'center', marginTop: 1 },
+  actions: { flexDirection: 'row', gap: 8, marginTop: 10 },
+  action: { flexGrow: 1, flexShrink: 1, flexBasis: 0, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: C.line, borderRadius: 10, paddingVertical: 8, paddingHorizontal: 4, backgroundColor: C.card },
+  actionText: { color: C.text, fontSize: 13, fontWeight: '600' },
   demoTag: { color: C.primary, fontStyle: 'normal', fontWeight: '700', fontSize: 10 },
   logoutText: { color: C.text, fontSize: 13 },
   heroCard: { backgroundColor: C.primary, borderWidth: 0 },

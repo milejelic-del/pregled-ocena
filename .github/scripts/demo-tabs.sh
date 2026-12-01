@@ -53,6 +53,10 @@ grep -o 'class="android.widget.EditText"[^>]*focused="[a-z]*"' u.xml | grep -o '
 adb shell input keyevent 111; sleep 1
 echo "=== SKROL ==="; swipe; sleep 2; dump; texts
 tap "Pogledaj probni prikaz" "RASPODELA OCENA"
+# raspored zaglavlja na pravom Androidu: položaj naslova i dugmadi (x1,y1)(x2,y2)
+dump; for t in "📘 Petica" "Časti me kafom" "Podeli" "Izlaz" "RASPODELA OCENA"; do
+  echo "ZAGLAVLJE: $t -> $(grep -o "text=\"[^\"]*$t[^\"]*\"[^>]*bounds=\"[^\"]*\"" u.xml | grep -o 'bounds="[^"]*"' | head -1)"
+done
 tap "Provere" "NAREDNIH MESEC DANA"
 tap "Izostanci" "Енглески"
 tap "Vladanje" "Примерно"
