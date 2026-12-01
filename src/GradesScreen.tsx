@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import UpdateBanner, { UpdateCheckLink } from './UpdateBanner';
 import SupportLink from './SupportLink';
 import { APP_VERSION } from './version';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
@@ -130,6 +131,21 @@ function CalcBox({ s }: { s: Subject }) {
   );
 }
 
+/** Kartica koja može da se skupi dodirom na naslov. */
+function Fold({ title, open, onToggle, extra, style, children }: { title: string; open: boolean; onToggle: () => void; extra?: React.ReactNode; style?: object; children: React.ReactNode }) {
+  const C = useTheme();
+  return (
+    <View style={[cardStyle(C), style]}>
+      <Pressable onPress={onToggle} style={{ flexDirection: 'row', alignItems: 'center' }} accessibilityRole="button" accessibilityState={{ expanded: open }}>
+        <Text style={{ flex: 1, color: C.muted, fontSize: 12, fontWeight: '700', letterSpacing: 0.4 }}>{title}</Text>
+        {extra}
+        <Text style={{ color: C.primary, fontSize: 13, fontWeight: '700', marginLeft: 8 }}>{open ? '▴' : '▾'}</Text>
+      </Pressable>
+      {open ? <View style={{ marginTop: 6 }}>{children}</View> : null}
+    </View>
+  );
+}
+
 function SubjectCard({ s }: { s: Subject }) {
   const C = useTheme();
   const st = useMemo(() => makeStyles(C), [C]);
@@ -212,6 +228,10 @@ export default function GradesScreen(p: Props) {
   const st = useMemo(() => makeStyles(C), [C]);
   const card = st.card;
   const [sort, setSort] = useState<'order' | 'best' | 'worst' | 'latest'>('order');
+  // skupljene kartice na ekranu ocena (pamte se dok je aplikacija otvorena)
+  const [closed, setClosed] = useState<Record<string, boolean>>({});
+  const isOpen = (k: string) => !closed[k];
+  const toggle = (k: string) => setClosed((c) => ({ ...c, [k]: !c[k] }));
   const { summary } = p;
   const sorted = useMemo(() => {
     const list = [...p.subjects];
@@ -239,10 +259,14 @@ export default function GradesScreen(p: Props) {
     >
       <View style={st.topbar}>
         <View style={{ flex: 1 }}>
-          <Text style={st.brand} numberOfLines={1}>📘 Petica</Text>
-          <Text style={st.brandBy} numberOfLines={1}>by Mile Jelić</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <Text style={[st.brand, { flexGrow: 0, flexShrink: 0, flexBasis: 'auto' }]}>📘 Petica</Text>
+            <SupportLink compact />
+          </View>
+          <Text style={st.brandBy} numberOfLines={1}>
+            by Mile Jelić{p.demo ? <Text style={st.demoTag}>  · PROBNI PRIKAZ</Text> : null}
+          </Text>
         </View>
-        {p.demo ? <Text style={st.pill}>PROBNI PRIKAZ</Text> : null}
         {p.subjects.length ? (
           <Pressable onPress={p.onShare} style={st.logout} accessibilityLabel="Podeli pregled ocena">
             <Text style={st.logoutText}>Podeli</Text>
@@ -252,6 +276,8 @@ export default function GradesScreen(p: Props) {
           <Text style={st.logoutText}>{p.demo ? 'Izlaz' : 'Odjava'}</Text>
         </Pressable>
       </View>
+
+      <UpdateBanner />
 
       <View style={[card, st.heroCard]}>
         <View style={st.hero}>
@@ -362,37 +388,32 @@ export default function GradesScreen(p: Props) {
         </View>
       ) : (
         <>
-          <View style={st.statsRow}>
-            <View style={[card, st.stat]}>
-              <Text style={st.statLabel}>RASPODELA OCENA</Text>
-              {[5, 4, 3, 2, 1].map((n) => (
-                <View key={n} style={st.distRow}>
-                  <View style={[st.chip, st.chipSm, { backgroundColor: GRADE_COLORS[n] }]}>
-                    <Text style={[st.chipText, { fontSize: 12 }]}>{n}</Text>
-                  </View>
-                  <View style={st.bar}>
-                    <View style={[st.barFill, { width: `${(summary.distribution[n] / maxCount) * 100}%`, backgroundColor: GRADE_COLORS[n] }]} />
-                  </View>
-                  <Text style={st.small}>{summary.distribution[n]}</Text>
+          <Fold title="RASPODELA OCENA" open={isOpen('dist')} onToggle={() => toggle('dist')}>
+            {[5, 4, 3, 2, 1].map((n) => (
+              <View key={n} style={st.distRow}>
+                <View style={[st.chip, st.chipSm, { backgroundColor: GRADE_COLORS[n] }]}>
+                  <Text style={[st.chipText, { fontSize: 12 }]}>{n}</Text>
                 </View>
-              ))}
-            </View>
-          </View>
+                <View style={st.bar}>
+                  <View style={[st.barFill, { width: `${(summary.distribution[n] / maxCount) * 100}%`, backgroundColor: GRADE_COLORS[n] }]} />
+                </View>
+                <Text style={st.small}>{summary.distribution[n]}</Text>
+              </View>
+            ))}
+          </Fold>
 
           {summary.atRisk.length ? (
-            <View style={[card, st.warn]}>
-              <Text style={st.statLabel}>TREBA OBRATITI PAŽNJU</Text>
+            <Fold title="TREBA OBRATITI PAŽNJU" open={isOpen('risk')} onToggle={() => toggle('risk')} style={st.warn}>
               {summary.atRisk.map((n) => (
                 <Text key={n} style={st.warnItem}>
                   ⚠️ {n}
                 </Text>
               ))}
               <Text style={st.small}>Prosek ispod 2,50</Text>
-            </View>
+            </Fold>
           ) : null}
 
-          <View style={card}>
-            <Text style={st.statLabel}>POSLEDNJE OCENE</Text>
+          <Fold title="POSLEDNJE OCENE" open={isOpen('recent')} onToggle={() => toggle('recent')}>
             {summary.recent.map(({ grade, subject }, i) => (
               <View key={i} style={st.recentRow}>
                 <Chip g={grade} small />
@@ -403,27 +424,34 @@ export default function GradesScreen(p: Props) {
                 <Text style={st.small}>{formatDate(grade.date)}</Text>
               </View>
             ))}
-          </View>
+          </Fold>
 
-          <Text style={st.section}>Ocene po predmetima</Text>
-          <Text style={[st.small, { marginBottom: 2 }]}>I = prvo, II = drugo polugodište · desno je prosek</Text>
-          <View style={st.tabs}>
-            {(
-              [
-                ['order', 'Po redu'],
-                ['best', 'Najbolji'],
-                ['worst', 'Najslabiji'],
-                ['latest', 'Najnovije'],
-              ] as const
-            ).map(([k, label]) => (
-              <Pressable key={k} onPress={() => setSort(k)} style={[st.tab, sort === k && st.tabActive]}>
-                <Text style={[st.tabText, sort === k && st.tabTextActive]}>{label}</Text>
-              </Pressable>
-            ))}
-          </View>
-          {sorted.map((s) => (
-            <SubjectCard key={s.name} s={s} />
-          ))}
+          <Pressable onPress={() => toggle('subjects')} style={{ flexDirection: 'row', alignItems: 'center' }} accessibilityRole="button" accessibilityState={{ expanded: isOpen('subjects') }}>
+            <Text style={[st.section, { flex: 1 }]}>Ocene po predmetima ({p.subjects.length})</Text>
+            <Text style={{ color: C.primary, fontSize: 13, fontWeight: '700' }}>{isOpen('subjects') ? 'Sakrij ▴' : 'Prikaži ▾'}</Text>
+          </Pressable>
+          {isOpen('subjects') ? (
+            <>
+              <Text style={[st.small, { marginBottom: 2 }]}>I = prvo, II = drugo polugodište · desno je prosek</Text>
+              <View style={st.tabs}>
+                {(
+                  [
+                    ['order', 'Po redu'],
+                    ['best', 'Najbolji'],
+                    ['worst', 'Najslabiji'],
+                    ['latest', 'Najnovije'],
+                  ] as const
+                ).map(([k, label]) => (
+                  <Pressable key={k} onPress={() => setSort(k)} style={[st.tab, sort === k && st.tabActive]}>
+                    <Text style={[st.tabText, sort === k && st.tabTextActive]}>{label}</Text>
+                  </Pressable>
+                ))}
+              </View>
+              {sorted.map((s) => (
+                <SubjectCard key={s.name} s={s} />
+              ))}
+            </>
+          ) : null}
         </>
       )}
       {p.section === 'grades' && p.subjects.length ? <TrendChart subjects={p.subjects} /> : null}
@@ -435,7 +463,7 @@ export default function GradesScreen(p: Props) {
           <Text style={{ color: C.primary, fontSize: 13 }}>Dijagnostika (ako se ocene neke škole ne učitavaju)</Text>
         </Pressable>
       ) : null}
-      <SupportLink />
+      <UpdateCheckLink />
       <Text style={st.signature}>by Mile Jelić · Petica v{APP_VERSION}</Text>
     </ScrollView>
   );
@@ -457,7 +485,8 @@ const makeStyles = (C: Palette) =>
   brand: { fontSize: 18, fontWeight: '700', color: C.text, flex: 1 },
   brandBy: { fontSize: 11, fontStyle: 'italic', color: C.muted, marginLeft: 26, marginTop: -2 },
   pill: { backgroundColor: C.pillBg, color: C.pillText, fontSize: 11, fontWeight: '700', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, overflow: 'hidden' },
-  logout: { borderWidth: 1, borderColor: C.line, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: C.card },
+  logout: { borderWidth: 1, borderColor: C.line, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6, backgroundColor: C.card },
+  demoTag: { color: C.primary, fontStyle: 'normal', fontWeight: '700', fontSize: 10 },
   logoutText: { color: C.text, fontSize: 13 },
   heroCard: { backgroundColor: C.primary, borderWidth: 0 },
   hero: { flexDirection: 'row', alignItems: 'center', gap: 12 },

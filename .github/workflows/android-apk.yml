@@ -27,6 +27,8 @@ jobs:
         working-directory: android
         run: ./gradlew assembleRelease --no-daemon
       - run: cp android/app/build/outputs/apk/release/app-release.apk pregled-ocena.apk
+      - name: version.json (aplikacija po njemu vidi da postoji nova verzija)
+        run: node -e "const a=require('./app.json').expo;require('fs').writeFileSync('version.json',JSON.stringify({version:a.version,versionCode:a.android.versionCode}))" && cat version.json
       - uses: actions/upload-artifact@v4
         with:
           name: pregled-ocena-apk
@@ -36,5 +38,7 @@ jobs:
         with:
           tag_name: latest
           name: Petica (najnovija verzija)
-          files: pregled-ocena.apk
+          files: |
+            pregled-ocena.apk
+            version.json
           make_latest: true

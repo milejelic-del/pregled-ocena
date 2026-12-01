@@ -14,6 +14,7 @@ function colorFor(v: number) {
 export default function TrendChart({ subjects }: { subjects: Subject[] }) {
   const C = useTheme();
   const [mode, setMode] = useState<TrendMode>('month');
+  const [open, setOpen] = useState(true);
   const [subject, setSubject] = useState<string | null>(null);
   const [width, setWidth] = useState(320);
 
@@ -53,8 +54,11 @@ export default function TrendChart({ subjects }: { subjects: Subject[] }) {
   return (
     <View style={cardStyle(C)}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Text style={{ color: C.muted, fontSize: 12, fontWeight: '700', letterSpacing: 0.4 }}>PROSEK KROZ VREME</Text>
-        <View style={{ flexDirection: 'row' }}>
+        <Pressable onPress={() => setOpen(!open)} style={{ flex: 1, flexDirection: 'row', alignItems: 'center' }} accessibilityRole="button" accessibilityState={{ expanded: open }}>
+          <Text style={{ color: C.muted, fontSize: 12, fontWeight: '700', letterSpacing: 0.4 }}>PROSEK KROZ VREME</Text>
+          <Text style={{ color: C.primary, fontSize: 13, fontWeight: '700', marginLeft: 8 }}>{open ? '▴' : '▾'}</Text>
+        </Pressable>
+        <View style={{ flexDirection: 'row', display: open ? 'flex' : 'none' }}>
           {(['month', 'quarter'] as const).map((m) => (
             <Pressable key={m} onPress={() => setMode(m)} style={chip(mode === m)}>
               <Text style={chipText(mode === m)}>{m === 'month' ? 'Meseci' : 'Tromesečja'}</Text>
@@ -63,6 +67,8 @@ export default function TrendChart({ subjects }: { subjects: Subject[] }) {
         </View>
       </View>
 
+      {open ? (
+      <>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 10 }}>
         <Pressable onPress={() => setSubject(null)} style={chip(subject === null)}>
           <Text style={chipText(subject === null)}>Svi predmeti</Text>
@@ -152,6 +158,8 @@ export default function TrendChart({ subjects }: { subjects: Subject[] }) {
           </View>
         </>
       )}
+      </>
+      ) : null}
     </View>
   );
 }
